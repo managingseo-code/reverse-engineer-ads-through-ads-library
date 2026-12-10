@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Meta Ad Library Scraper & Media Downloader",
+  "version": "1.7",
+  "description": "Scrapes Meta Ad Library links, captions, images, and videos, and saves them in an AI-ready folder structure.",
+  "permissions": [
+    "tabs",
+    "scripting",
+    "storage",
+    "downloads"
+  ],
+  "host_permissions": [
+    "*://*.facebook.com/*",
+    "*://*.fbcdn.net/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  }
+}

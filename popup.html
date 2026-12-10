@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Meta Ad Library Scraper</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      width: 450px;
+      margin: 0;
+      padding: 0;
+      background: #f3fbf7;
+      color: #052e16;
+      font-size: 13px;
+    }
+    .header {
+      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+      color: #ffffff;
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #10b981;
+    }
+    .header h2 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: #ffffff;
+    }
+    .version-badge {
+      background: #10b981;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #a7f3d0;
+    }
+    .container {
+      padding: 13px 15px 15px 15px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1.5px solid #a7f3d0;
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(6, 78, 59, 0.06);
+    }
+    .row {
+      display: flex;
+      gap: 9px;
+      margin-bottom: 9px;
+    }
+    .col {
+      flex: 1;
+    }
+    label {
+      display: block;
+      margin-bottom: 4px;
+      color: #064e3b;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    select, input[type="number"], textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1.5px solid #6ee7b7;
+      background: #ffffff;
+      color: #052e16;
+      font-size: 12.5px;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: #059669;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+    textarea::placeholder {
+      color: #6b9e84;
+    }
+    .checks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px 12px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #a7f3d0;
+      font-size: 11.5px;
+      color: #064e3b;
+    }
+    .checks-grid label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      cursor: pointer;
+      margin: 0;
+    }
+    input[type="checkbox"] {
+      accent-color: #059669;
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+    .btn-row {
+      display: flex;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    button {
+      flex: 1;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+      transition: transform 0.1s, background 0.15s, opacity 0.15s;
+    }
+    button:hover:not(:disabled) {
+      opacity: 0.93;
+      transform: translateY(-1px);
+    }
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    #startBtn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.28);
+    }
+    #scrapeCurrentBtn {
+      background: #065f46;
+      color: #ffffff;
+      flex: 0.85;
+      border: 1.5px solid #10b981;
+    }
+    #stopBtn {
+      background: #022c22;
+      color: #6ee7b7;
+      border: 1.5px solid #059669;
+      flex: 0.45;
+    }
+    .status-box {
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      border-left: 5px solid #059669;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+      color: #064e3b;
+      word-break: break-word;
+    }
+    .status-box strong {
+      color: #047857;
+    }
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+    .stats-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .count-pill {
+      background: #059669;
+      color: #ffffff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .count-pill.light {
+      background: #d1fae5;
+      color: #064e3b;
+      border: 1px solid #6ee7b7;
+    }
+    #output {
+      min-height: 98px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      white-space: pre;
+      background: #ffffff;
+      color: #064e3b;
+      border: 1.5px solid #a7f3d0;
+    }
+    .action-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .action-btns button {
+      background: #d1fae5;
+      color: #064e3b;
+      border: 1.5px solid #6ee7b7;
+      font-size: 11.5px;
+      padding: 7px 8px;
+    }
+    #downloadPackBtn {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+      color: #ffffff;
+      border: 1.5px solid #10b981;
+      font-size: 12px;
+      padding: 8px 10px;
+    }
+    #csvBtn {
+      background: #10b981;
+      color: #ffffff;
+      border: 1.5px solid #059669;
+    }
+    #clearBtn {
+      background: #ffffff;
+      color: #065f46;
+      border: 1.5px solid #059669;
+    }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ecfdf5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #34d399;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #059669;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>Meta Ad Scraper &amp; Media Pack</h2>
+    <span class="version-badge">v1.7</span>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <div class="row">
+        <div class="col">
+          <label for="country">Country</label>
+          <select id="country">
+            <option value="US" selected>United States (US)</option>
+            <option value="GB">United Kingdom (GB)</option>
+            <option value="CA">Canada (CA)</option>
+            <option value="AU">Australia (AU)</option>
+            <option value="ALL">All Countries (ALL)</option>
+            <option value="AE">UAE (AE)</option>
+            <option value="DE">Germany (DE)</option>
+            <option value="PK">Pakistan (PK)</option>
+            <option value="IN">India (IN)</option>
+          </select>
+        </div>
+        <div class="col" style="flex: 0.58;">
+          <label for="scrollDepth">Scrolls</label>
+          <input type="number" id="scrollDepth" value="8" min="1" max="100" />
+        </div>
+        <div class="col" style="flex: 0.58;">
+          <label for="scrollDelay">Delay (s)</label>
+          <input type="number" id="scrollDelay" value="3" min="1" max="15" step="0.5" />
+        </div>
+      </div>
+
+      <div>
+        <label for="keywords">Keywords (one per line)</label>
+        <textarea id="keywords" placeholder="cleaning software&#10;lawn care software&#10;handyman software"></textarea>
+      </div>
+
+      <div class="checks-grid">
+        <label><input type="checkbox" id="exactMatch" checked /> Exact phrase ("quotes")</label>
+        <label><input type="checkbox" id="closeTabs" checked /> Auto-close tabs</label>
+        <label><input type="checkbox" id="autoDownloadMedia" checked /> Auto-download AI Pack</label>
+        <label><input type="checkbox" id="includeVideos" checked /> Include Videos (.mp4)</label>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button id="startBtn">Start Scraping</button>
+      <button id="scrapeCurrentBtn">Scrape This Tab</button>
+      <button id="stopBtn" disabled>Stop</button>
+    </div>
+
+    <div class="status-box" id="statusBox">Status: <strong>Idle</strong></div>
+
+    <div class="card" style="margin-bottom: 0;">
+      <div class="results-header">
+        <label style="margin: 0;">Scraped Ads</label>
+        <div class="stats-row">
+          <span class="count-pill" id="adCount">0 Ads</span>
+          <span class="count-pill light" id="imgCount">0 Imgs</span>
+          <span class="count-pill light" id="vidCount">0 Vids</span>
+        </div>
+      </div>
+      <textarea id="output" readonly placeholder="Scraped ad URLs & advertisers will appear here..."></textarea>
+
+      <div class="action-btns">
+        <button id="downloadPackBtn">Download Organized AI Folder (Media + Captions)</button>
+        <button id="copyUrlsBtn">Copy URLs</button>
+        <button id="copyAiPromptBtn">Copy AI Markdown</button>
+        <button id="csvBtn">Export CSV</button>
+        <button id="clearBtn">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
